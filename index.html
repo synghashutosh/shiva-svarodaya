@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Śiva Svarodaya — Reading Room</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Noto+Serif+Devanagari:wght@400;500;600;700&family=Tiro+Devanagari+Sanskrit:ital@0;1&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg-0:#1a0e05;
+    --bg-1:#2a1808;
+    --bg-2:#3d2410;
+    --bark-light:#dcb37a;
+    --bark:#c89759;
+    --bark-mid:#a37541;
+    --bark-dark:#7a5028;
+    --bark-stain:#5a3818;
+    --ink:#2a1606;
+    --ink-soft:#4a2c10;
+    --saffron:#c5471c;
+    --saffron-deep:#8a2f10;
+    --gold:#b88732;
+    --gold-bright:#d4a14a;
+    --brass:#9a6b1f;
+    --serif:'Cormorant Garamond', Georgia, serif;
+    --deva:'Noto Serif Devanagari', 'Tiro Devanagari Sanskrit', 'Cormorant Garamond', serif;
+    --ui:'Inter', system-ui, sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+
+  /* ============== DEVANAGARI SAFETY ==============
+     Applying letter-spacing to Devanagari breaks the conjunct ligatures
+     (e.g. श्री becomes श  री). Reset spacing on every Devanagari span
+     and ensure ligatures + contextual alternates are enabled. */
+  .deva, .deva-name, .deva-num, .deva-h3, .deva-lang, .deva-foot, .deva-title,
+  .tab-deva, .np-deva, .ch-deva, .resp-deva, .deva-label, .vy-track-deva,
+  .shloka .deva-text, .vyakhya.hi p, .translation.hindi .body,
+  .float-symbol, .yantra-om{
+    letter-spacing:0 !important;
+    word-spacing:normal;
+    text-rendering:optimizeLegibility;
+    /* Letting the browser's default Indic shaping engine handle conjuncts + halant.
+       Previously we explicitly set "half" 1 here which forced half-form glyphs
+       at every halant — including end of words — eating the visible virama stroke.
+       Default browser shaping renders Sanskrit halant correctly. */
+  }
+  /* Generic Devanagari inline helper — use whenever bare Devanagari sits inside a letter-spaced parent */
+  .deva{font-family:var(--deva);text-transform:none}
+  html,body{
+    background:var(--bg-0);
+    color:var(--bark-light);
+    font-family:var(--serif);
+    overflow-x:hidden;
+    min-height:100vh;
+  }
+  body{
+    background:
+      radial-gradient(ellipse at 20% 10%, rgba(184,135,50,.15), transparent 55%),
+      radial-gradient(ellipse at 80% 90%, rgba(138,47,16,.12), transparent 60%),
+      radial-gradient(ellipse at 50% 50%, rgba(42,24,8,.4), transparent 70%),
+      linear-gradient(180deg, #1a0e05 0%, #2a1808 60%, #1a0e05 100%);
+    line-height:1.65;
+    padding:60px 24px 120px;
+    position:relative;
+  }
+  /* candlelight flicker on edges */
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:1;
+    background:radial-gradient(ellipse at 50% 40%, transparent 35%, rgba(0,0,0,.55) 100%);
+  }
+  /* subtle dust particles via repeating gradient */
+  body::after{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.06;
+    background-image:
+      radial-gradient(1px 1px at 10% 20%, #d4a14a 50%, transparent 51%),
+      radial-gradient(1px 1px at 70% 40%, #d4a14a 50%, transparent 51%),
+      radial-gradient(1px 1px at 30% 70%, #d4a14a 50%, transparent 51%),
+      radial-gradient(1px 1px at 88% 80%, #d4a14a 50%, transparent 51%);
+  }
+
+  /* ---------- TOP BAR ---------- */
+  .top-bar{
+    position:relative;z-index:3;
+    max-width:1100px;margin:0 auto 40px;
+    display:flex;justify-content:space-between;align-items:center;
+    font-family:var(--ui);font-size:11px;letter-spacing:.32em;text-transform:uppercase;
+    color:var(--bark);
+  }
+  .top-bar a{color:var(--bark);text-decoration:none;display:inline-flex;align-items:center;gap:10px;transition:color .3s}
+  .top-bar a:hover{color:var(--gold-bright)}
+  .top-bar .center{
+    font-family:var(--serif);font-style:italic;text-transform:none;letter-spacing:.06em;
+    color:var(--gold);font-size:14px;
+  }
+  .top-bar .center .deva-name{font-family:var(--deva);color:var(--saffron);font-style:normal;margin-right:10px;letter-spacing:0}
+  .verse-counter{font-family:var(--ui);font-size:10px;letter-spacing:.32em;color:var(--bark-mid)}
+
+  /* ---------- BHOJ PATR PAGE ---------- */
+  .reading-room{
+    position:relative;z-index:3;
+    max-width:1100px;margin:0 auto;
+  }
+
+  .patra-wrap{
+    position:relative;
+    padding:0;
+    /* slight rotation for organic feel */
+    transform:rotate(-.4deg);
+    filter:drop-shadow(0 30px 60px rgba(0,0,0,.6)) drop-shadow(0 6px 12px rgba(0,0,0,.5));
+  }
+
+  /* SVG-based torn-edge bhoj patr */
+  .patra{
+    position:relative;
+    background:
+      /* age stains */
+      radial-gradient(ellipse 80px 40px at 15% 22%, rgba(90,56,24,.35), transparent 70%),
+      radial-gradient(ellipse 100px 50px at 80% 78%, rgba(90,56,24,.3), transparent 70%),
+      radial-gradient(ellipse 60px 30px at 50% 50%, rgba(90,56,24,.18), transparent 70%),
+      radial-gradient(ellipse 40px 20px at 30% 85%, rgba(122,80,40,.4), transparent 70%),
+      radial-gradient(ellipse 50px 25px at 88% 18%, rgba(122,80,40,.45), transparent 70%),
+      /* bark fiber lines (horizontal bark grain) */
+      repeating-linear-gradient(0deg,
+        rgba(90,56,24,.05) 0 1px,
+        transparent 1px 3px,
+        rgba(122,80,40,.04) 3px 4px,
+        transparent 4px 8px),
+      /* base bark color */
+      linear-gradient(180deg, #d4a566 0%, #c89759 30%, #b8854b 60%, #c89759 100%);
+    padding:80px 90px 70px;
+    border-radius:6px;
+    box-shadow:
+      inset 0 0 100px rgba(90,56,24,.5),
+      inset 0 0 30px rgba(90,56,24,.4),
+      inset 0 2px 0 rgba(255,235,200,.25);
+    -webkit-mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 700' preserveAspectRatio='none'><path d='M 12,28 Q 6,18 14,12 L 60,8 Q 110,14 160,6 L 240,12 Q 320,4 400,10 L 500,4 Q 600,12 700,6 L 800,12 Q 880,4 940,10 L 988,16 Q 996,20 992,30 L 996,80 Q 988,140 994,200 L 988,280 Q 996,360 990,440 L 994,520 Q 988,600 992,660 Q 996,672 988,678 L 940,684 Q 880,692 800,686 L 700,694 Q 600,686 500,692 L 400,686 Q 320,694 240,688 L 160,694 Q 110,686 60,692 L 14,688 Q 6,680 10,670 L 8,600 Q 14,520 6,440 L 12,360 Q 4,280 10,200 L 6,120 Q 14,60 12,28 Z' fill='black'/></svg>");
+    -webkit-mask-size:100% 100%;
+    -webkit-mask-repeat:no-repeat;
+            mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 700' preserveAspectRatio='none'><path d='M 12,28 Q 6,18 14,12 L 60,8 Q 110,14 160,6 L 240,12 Q 320,4 400,10 L 500,4 Q 600,12 700,6 L 800,12 Q 880,4 940,10 L 988,16 Q 996,20 992,30 L 996,80 Q 988,140 994,200 L 988,280 Q 996,360 990,440 L 994,520 Q 988,600 992,660 Q 996,672 988,678 L 940,684 Q 880,692 800,686 L 700,694 Q 600,686 500,692 L 400,686 Q 320,694 240,688 L 160,694 Q 110,686 60,692 L 14,688 Q 6,680 10,670 L 8,600 Q 14,520 6,440 L 12,360 Q 4,280 10,200 L 6,120 Q 14,60 12,28 Z' fill='black'/></svg>");
+            mask-size:100% 100%;
+            mask-repeat:no-repeat;
+  }
+
+  /* darkened border layer beneath for torn-edge depth */
+  .patra-back{
+    position:absolute;inset:-6px;
+    background:linear-gradient(180deg, #6a3e18, #4a2c10);
+    border-radius:8px;
+    -webkit-mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 700' preserveAspectRatio='none'><path d='M 12,28 Q 6,18 14,12 L 60,8 Q 110,14 160,6 L 240,12 Q 320,4 400,10 L 500,4 Q 600,12 700,6 L 800,12 Q 880,4 940,10 L 988,16 Q 996,20 992,30 L 996,80 Q 988,140 994,200 L 988,280 Q 996,360 990,440 L 994,520 Q 988,600 992,660 Q 996,672 988,678 L 940,684 Q 880,692 800,686 L 700,694 Q 600,686 500,692 L 400,686 Q 320,694 240,688 L 160,694 Q 110,686 60,692 L 14,688 Q 6,680 10,670 L 8,600 Q 14,520 6,440 L 12,360 Q 4,280 10,200 L 6,120 Q 14,60 12,28 Z' fill='black'/></svg>");
+    -webkit-mask-size:100% 100%;
+    -webkit-mask-repeat:no-repeat;
+            mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 700' preserveAspectRatio='none'><path d='M 12,28 Q 6,18 14,12 L 60,8 Q 110,14 160,6 L 240,12 Q 320,4 400,10 L 500,4 Q 600,12 700,6 L 800,12 Q 880,4 940,10 L 988,16 Q 996,20 992,30 L 996,80 Q 988,140 994,200 L 988,280 Q 996,360 990,440 L 994,520 Q 988,600 992,660 Q 996,672 988,678 L 940,684 Q 880,692 800,686 L 700,694 Q 600,686 500,692 L 400,686 Q 320,694 240,688 L 160,694 Q 110,686 60,692 L 14,688 Q 6,680 10,670 L 8,600 Q 14,520 6,440 L 12,360 Q 4,280 10,200 L 6,120 Q 14,60 12,28 Z' fill='black'/></svg>");
+            mask-size:100% 100%;
+            mask-repeat:no-repeat;
+  }
+
+  /* binding holes (like palm-leaf manuscripts) */
+  .patra::before, .patra::after{
+    content:"";
+    position:absolute;width:14px;height:14px;border-radius:50%;
+    background:radial-gradient(circle, #1a0e05 40%, rgba(26,14,5,0) 70%);
+    box-shadow:0 0 0 2px rgba(90,56,24,.5);
+    top:50%;transform:translateY(-50%);
+  }
+  .patra::before{left:32px}
+  .patra::after{right:32px}
+
+  /* verse badge */
+  .verse-badge{
+    position:absolute;top:24px;left:50%;transform:translateX(-50%);
+    font-family:var(--deva);font-size:13px;letter-spacing:0;
+    color:var(--saffron-deep);
+    padding:6px 18px;
+    border:1px solid rgba(138,47,16,.4);
+    background:rgba(244,234,208,.3);
+    border-radius:1px;
+    display:inline-flex;align-items:center;gap:10px;
+  }
+  .verse-badge .deva-label{font-family:var(--deva);letter-spacing:0}
+  .verse-badge .deva-num{font-family:var(--deva);color:var(--saffron);font-size:14px;letter-spacing:0}
+
+  /* verse subtitle (the title of this particular shloka) */
+  .verse-title{
+    text-align:center;
+    font-family:var(--serif);font-style:italic;
+    font-size:clamp(20px, 2.2vw, 26px);
+    color:var(--saffron-deep);
+    letter-spacing:.02em;
+    margin:8px 0 22px;
+  }
+  .verse-title::before, .verse-title::after{
+    content:"॥";color:var(--gold);margin:0 12px;font-style:normal;opacity:.6;font-size:.8em;
+  }
+
+  /* ---------- SHLOKA (top section) ---------- */
+  .shloka{
+    text-align:center;
+    padding:8px 20px 32px;
+    border-bottom:1px solid rgba(90,56,24,.4);
+    position:relative;
+  }
+  .shloka::after{
+    content:"॥";position:absolute;bottom:-12px;left:50%;transform:translateX(-50%);
+    background:#c89759;padding:0 12px;
+    font-family:var(--deva);color:var(--saffron-deep);font-size:22px;
+  }
+  .shloka .deva-text{
+    font-family:var(--deva);
+    font-size:clamp(24px, 2.8vw, 34px);
+    line-height:1.9;
+    color:var(--ink);
+    letter-spacing:.01em;
+    margin-bottom:18px;
+    text-shadow:0 1px 0 rgba(255,235,200,.35);
+  }
+  .shloka .iast{
+    font-family:var(--serif);
+    font-style:italic;
+    font-size:clamp(16px,1.5vw,19px);
+    color:var(--ink-soft);
+    line-height:1.7;
+    max-width:780px;
+    margin:0 auto;
+    letter-spacing:.01em;
+  }
+  /* pāda-level paragraph spacing — each half-verse on its own line with breathing room */
+  .shloka .deva-text p{margin:0 0 18px 0}
+  .shloka .deva-text p:last-child{margin-bottom:0}
+  .shloka .iast p{margin:0 0 8px 0}
+  .shloka .iast p:last-child{margin-bottom:0}
+
+  /* ---------- TRANSLATIONS (bottom two-column) ---------- */
+  .translations{
+    display:grid;
+    grid-template-columns:1fr 1px 1fr;
+    gap:0;
+    padding-top:36px;
+  }
+  @media (max-width:680px){
+    .translations{grid-template-columns:1fr;gap:24px}
+    .translations .vrule{display:none}
+  }
+  .translation{padding:0 24px}
+  .translation .lang-label{
+    font-family:var(--ui);font-size:10px;letter-spacing:.4em;text-transform:uppercase;
+    color:var(--saffron-deep);margin-bottom:10px;
+  }
+  .translation .lang-label .deva-lang{font-family:var(--deva);color:var(--saffron);font-size:14px;letter-spacing:0;margin-right:6px}
+  .translation .body{
+    font-family:var(--serif);
+    font-size:16.5px;
+    line-height:1.7;
+    color:var(--ink);
+  }
+  .translation.hindi .body{font-family:var(--deva);font-size:18px;line-height:1.75}
+  .vrule{
+    background:linear-gradient(180deg, transparent 0%, rgba(90,56,24,.35) 15%, rgba(90,56,24,.35) 85%, transparent 100%);
+  }
+
+  /* ---------- AUDIO PLAYER ---------- */
+  .player-wrap{
+    max-width:780px;margin:48px auto 0;
+    position:relative;
+  }
+  .player{
+    background:
+      radial-gradient(ellipse at 50% 0%, rgba(184,135,50,.18), transparent 70%),
+      linear-gradient(180deg, #3a2410 0%, #2a1808 100%);
+    border:1px solid rgba(184,135,50,.35);
+    border-radius:4px;
+    padding:10px 10px 14px;
+    box-shadow:
+      0 12px 40px rgba(0,0,0,.5),
+      inset 0 1px 0 rgba(212,161,74,.2),
+      inset 0 -1px 0 rgba(0,0,0,.4);
+    position:relative;
+  }
+  /* brass corner ornaments */
+  .player::before, .player::after{
+    content:"";position:absolute;width:18px;height:18px;
+    border:1px solid var(--brass);opacity:.55;
+  }
+  .player::before{top:5px;left:5px;border-right:none;border-bottom:none}
+  .player::after{bottom:5px;right:5px;border-left:none;border-top:none}
+
+  /* language tabs */
+  .lang-tabs{
+    display:flex;gap:0;
+    border-bottom:1px solid rgba(184,135,50,.3);
+    margin-bottom:14px;
+  }
+  .lang-tab{
+    flex:1;
+    background:transparent;border:none;
+    padding:12px 16px;
+    font-family:var(--ui);font-size:11px;letter-spacing:.32em;text-transform:uppercase;
+    color:var(--bark-mid);
+    cursor:pointer;
+    border-bottom:2px solid transparent;
+    transition:all .3s;
+    display:flex;align-items:center;justify-content:center;gap:10px;
+  }
+  .lang-tab .tab-deva{font-family:var(--deva);font-size:16px;color:var(--gold);letter-spacing:0}
+  .lang-tab:hover{color:var(--gold-bright)}
+  .lang-tab.active{
+    color:var(--gold-bright);
+    border-bottom-color:var(--saffron);
+    background:linear-gradient(180deg, rgba(184,135,50,.08), transparent);
+  }
+  .lang-tab.active .tab-deva{color:var(--saffron)}
+
+  /* control row */
+  .controls{
+    display:flex;align-items:center;gap:18px;padding:6px 16px 4px;
+  }
+  .play-btn{
+    width:54px;height:54px;border-radius:50%;
+    background:
+      radial-gradient(circle at 35% 30%, #f1c267 0%, #b88732 50%, #6a4a12 100%);
+    border:1px solid #5a3e0e;
+    box-shadow:
+      inset 0 1px 2px rgba(255,235,180,.5),
+      inset 0 -2px 4px rgba(0,0,0,.4),
+      0 2px 6px rgba(0,0,0,.5);
+    color:var(--bg-0);
+    cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    flex-shrink:0;
+    transition:transform .15s;
+  }
+  .play-btn:hover{transform:scale(1.05)}
+  .play-btn:active{transform:scale(.97)}
+  .play-btn svg{filter:drop-shadow(0 1px 0 rgba(255,235,180,.4))}
+
+  .time{
+    font-family:var(--ui);font-size:11px;color:var(--bark-mid);
+    letter-spacing:.1em;
+    min-width:40px;
+  }
+  .time.right{text-align:right}
+
+  /* progress bar (thread style) */
+  .progress{
+    flex:1;
+    height:6px;
+    background:
+      repeating-linear-gradient(90deg, rgba(90,56,24,.6) 0 4px, rgba(58,36,16,.4) 4px 8px);
+    border-radius:3px;
+    position:relative;
+    cursor:pointer;
+    box-shadow:inset 0 1px 2px rgba(0,0,0,.6);
+    overflow:visible;
+  }
+  .progress-fill{
+    height:100%;width:0;
+    background:linear-gradient(90deg, var(--saffron) 0%, var(--gold-bright) 100%);
+    border-radius:3px;
+    box-shadow:0 0 10px rgba(212,161,74,.6);
+    position:relative;
+    transition:width .2s linear;
+  }
+  .progress-fill::after{
+    content:"";position:absolute;right:-7px;top:50%;transform:translateY(-50%);
+    width:14px;height:14px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #f1c267, #b88732 70%);
+    border:1px solid #5a3e0e;
+    box-shadow:0 1px 3px rgba(0,0,0,.5);
+  }
+
+  /* now-playing line */
+  .now-playing{
+    text-align:center;
+    font-family:var(--serif);font-style:italic;font-size:13.5px;
+    color:var(--bark);
+    padding:8px 16px 0;
+    border-top:1px solid rgba(184,135,50,.15);
+    margin-top:10px;
+  }
+  .now-playing .np-deva{font-family:var(--deva);color:var(--saffron);font-style:normal;margin-right:8px}
+
+  /* ---------- VERSE NAV ---------- */
+  .verse-nav{
+    max-width:780px;margin:32px auto 0;
+    display:flex;justify-content:space-between;align-items:center;
+    font-family:var(--ui);font-size:11px;letter-spacing:.32em;text-transform:uppercase;
+  }
+  .verse-nav a{
+    color:var(--bark-mid);text-decoration:none;
+    display:inline-flex;align-items:center;gap:10px;
+    padding:14px 22px;
+    border:1px solid rgba(184,135,50,.25);
+    background:rgba(58,36,16,.4);
+    border-radius:2px;
+    transition:all .3s;
+  }
+  .verse-nav a:hover{color:var(--gold-bright);border-color:var(--brass);background:rgba(154,107,31,.18)}
+  .verse-nav .marker{
+    font-family:var(--serif);font-style:italic;text-transform:none;letter-spacing:0;font-size:14px;
+    color:var(--gold);
+  }
+
+  /* ---------- INTERPRETIVE NOTES (collapsible) ---------- */
+  .notes{
+    max-width:780px;margin:48px auto 0;
+    border:1px solid rgba(184,135,50,.2);
+    border-radius:2px;
+    background:rgba(58,36,16,.3);
+    padding:24px 28px;
+  }
+  .notes h3{
+    font-family:var(--serif);font-size:20px;color:var(--gold-bright);margin-bottom:6px;font-weight:400;
+  }
+  .notes .deva-h3{font-family:var(--deva);color:var(--saffron);font-size:16px;display:block;margin-bottom:14px;letter-spacing:.02em}
+  .notes p{
+    color:var(--bark-light);font-size:15.5px;line-height:1.7;margin-bottom:12px;max-width:none;
+  }
+  .notes p strong{color:var(--gold-bright);font-weight:500}
+  .notes p.pull{
+    font-style:italic;color:var(--gold-bright);
+    font-size:19px;line-height:1.5;
+    border-left:2px solid var(--saffron);
+    padding-left:18px;margin:4px 0 18px;
+  }
+
+  /* notes header (title + tabs) */
+  .notes-header{
+    display:flex;justify-content:space-between;align-items:flex-end;gap:16px;
+    margin-bottom:18px;
+    padding-bottom:14px;
+    border-bottom:1px solid rgba(184,135,50,.18);
+  }
+  .notes-header h3{margin-bottom:2px}
+  .notes-header .deva-h3{margin-bottom:0}
+
+  .notes-tabs{display:flex;gap:2px;flex-shrink:0}
+  .notes-tab{
+    background:transparent;border:1px solid rgba(184,135,50,.25);
+    color:var(--bark-mid);
+    padding:8px 14px;
+    font-family:var(--ui);font-size:10px;letter-spacing:.28em;text-transform:uppercase;
+    cursor:pointer;border-radius:2px;
+    display:inline-flex;align-items:center;gap:8px;
+    transition:all .3s;
+  }
+  .notes-tab .tab-deva{font-family:var(--deva);font-size:13px;color:var(--gold);letter-spacing:0}
+  .notes-tab:hover{color:var(--gold-bright);border-color:var(--brass)}
+  .notes-tab.active{
+    color:var(--gold-bright);
+    border-color:var(--saffron);
+    background:linear-gradient(180deg, rgba(184,135,50,.12), rgba(184,135,50,.04));
+  }
+  .notes-tab.active .tab-deva{color:var(--saffron)}
+
+  /* vyakhya panels */
+  .vyakhya{display:none}
+  .vyakhya.active{display:block;animation:fadeIn .5s ease}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  /* hindi vyakhya — devanagari serif, slightly more breathable */
+  .vyakhya.hi p{
+    font-family:var(--deva);
+    font-size:16.5px;line-height:1.85;
+    color:var(--bark-light);
+  }
+  .vyakhya.hi p.pull{
+    font-family:var(--deva);font-style:normal;
+    font-size:19px;line-height:1.7;color:var(--gold-bright);
+  }
+  .vyakhya.hi p strong{color:var(--gold-bright);font-weight:500}
+
+  /* language-aware subtitle (swaps with active tab) */
+  .subtitle{display:none;font-size:16px;letter-spacing:.02em;margin-top:2px}
+  .subtitle.active{display:block}
+  .subtitle.en{font-family:var(--serif);font-style:italic;color:var(--gold)}
+  .subtitle.hi{font-family:var(--deva);color:var(--saffron);letter-spacing:0}
+
+  /* compact audio bar for vyakhya */
+  .vyakhya-player{
+    display:flex;align-items:center;gap:14px;
+    padding:12px 14px;
+    background:linear-gradient(180deg, rgba(58,36,16,.55), rgba(42,24,8,.6));
+    border:1px solid rgba(184,135,50,.22);
+    border-radius:3px;
+    margin-bottom:22px;
+    box-shadow:inset 0 1px 0 rgba(212,161,74,.12), 0 4px 14px rgba(0,0,0,.3);
+  }
+  .play-btn-sm{
+    width:38px;height:38px;border-radius:50%;flex-shrink:0;
+    background:radial-gradient(circle at 35% 30%, #f1c267 0%, #b88732 50%, #6a4a12 100%);
+    border:1px solid #5a3e0e;
+    box-shadow:inset 0 1px 2px rgba(255,235,180,.5), inset 0 -2px 4px rgba(0,0,0,.4), 0 2px 4px rgba(0,0,0,.4);
+    color:var(--bg-0);cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    transition:transform .15s;
+  }
+  .play-btn-sm:hover{transform:scale(1.06)}
+  .play-btn-sm:active{transform:scale(.95)}
+  .vy-info{flex:1;min-width:0}
+  .vy-track{
+    font-family:var(--serif);font-style:italic;font-size:13px;
+    color:var(--gold-bright);margin-bottom:6px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .vy-track .vy-track-deva{font-family:var(--deva);color:var(--saffron);font-style:normal;margin-right:8px;letter-spacing:0}
+  .vy-controls{display:flex;align-items:center;gap:10px}
+  .vy-controls .time{font-family:var(--ui);font-size:10px;color:var(--bark-mid);letter-spacing:.1em;min-width:30px}
+  .vy-controls .progress{
+    flex:1;height:4px;cursor:pointer;
+    background:repeating-linear-gradient(90deg, rgba(90,56,24,.6) 0 3px, rgba(58,36,16,.4) 3px 6px);
+    border-radius:2px;box-shadow:inset 0 1px 2px rgba(0,0,0,.5);position:relative;
+  }
+  .vy-controls .progress-fill{
+    height:100%;background:linear-gradient(90deg, var(--saffron), var(--gold-bright));
+    border-radius:2px;box-shadow:0 0 8px rgba(212,161,74,.5);
+  }
+  .notes .attribution{
+    margin-top:14px;
+    font-family:var(--ui);font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--bark-mid);
+  }
+
+  /* ============== MOBILE ============== */
+  @media (max-width:680px){
+    body{padding:20px 10px 80px;line-height:1.55}
+
+    /* Top bar: stack & shrink */
+    .top-bar{
+      margin-bottom:22px;
+      display:grid;grid-template-columns:auto 1fr;gap:6px 14px;
+      align-items:center;
+    }
+    .top-bar a{font-size:10px;letter-spacing:.22em;white-space:nowrap}
+    .top-bar .center{
+      grid-column:1 / -1;order:3;
+      font-size:12px;letter-spacing:.1em;text-align:center;
+      padding-top:6px;border-top:1px solid rgba(184,135,50,.18);margin-top:4px;
+    }
+    .top-bar .center .deva-name{font-size:13px;margin-right:6px}
+    .verse-counter{font-size:9px;letter-spacing:.22em;text-align:right;justify-self:end}
+
+    /* Patra: tighter, no skew, no side bleed */
+    .patra-wrap{transform:none}
+    .patra{padding:50px 26px 40px}
+    .patra::before, .patra::after{display:none} /* hide binding holes — they sat under text */
+
+    /* Verse badge */
+    .verse-badge{font-size:9px;letter-spacing:.28em;padding:5px 12px;top:18px}
+    .verse-badge .deva-num{font-size:13px;margin-left:6px}
+
+    /* Shloka: compact, breathable */
+    .shloka{padding:6px 4px 22px}
+    .shloka .deva-text{
+      font-size:22px;line-height:1.55;letter-spacing:0;
+      margin-bottom:14px;
+    }
+    .shloka .iast{font-size:14.5px;line-height:1.55}
+    .shloka::after{font-size:18px;bottom:-10px}
+
+    /* Translations: stack with subtle separator */
+    .translations{padding-top:24px;gap:22px}
+    .translation{padding:0 4px}
+    .translation + .translation{
+      padding-top:22px;
+      border-top:1px solid rgba(90,56,24,.3);
+    }
+    .translation .lang-label{font-size:9px;letter-spacing:.28em;margin-bottom:8px}
+    .translation .lang-label .deva-lang{font-size:13px;margin-right:5px}
+    .translation .body{font-size:15px;line-height:1.65}
+    .translation.hindi .body{font-size:16px;line-height:1.7}
+
+    /* Player */
+    .player-wrap{margin-top:30px}
+    .player{padding:6px 6px 10px}
+    .player::before, .player::after{width:14px;height:14px}
+    .lang-tabs{margin-bottom:8px}
+    .lang-tab{padding:10px 4px;font-size:9.5px;letter-spacing:.18em;gap:6px}
+    .lang-tab .tab-deva{font-size:14px}
+    .controls{gap:10px;padding:4px 8px 2px}
+    .play-btn{width:44px;height:44px}
+    .play-btn svg{width:16px;height:16px}
+    .time{font-size:10px;min-width:30px}
+    .time.right{display:none} /* total time shown via end of bar */
+    .now-playing{font-size:12px;padding:6px 8px 0;margin-top:8px}
+
+    /* Verse nav: compact two-button row */
+    .verse-nav{margin-top:22px;flex-wrap:wrap;gap:10px;justify-content:space-between}
+    .verse-nav a{padding:10px 14px;font-size:10px;letter-spacing:.22em}
+    .verse-nav .marker{
+      order:-1;flex-basis:100%;text-align:center;font-size:12px;letter-spacing:.1em;
+      padding-bottom:4px;
+    }
+
+    /* Notes */
+    .notes{margin-top:32px;padding:20px 18px}
+    .notes h3{font-size:18px}
+    .notes .deva-h3{font-size:14px;margin-bottom:10px}
+    .notes p{font-size:14.5px;line-height:1.65}
+    .notes p.pull{font-size:16px}
+    .notes .attribution{font-size:9px;letter-spacing:.22em}
+    .notes-header{flex-direction:column;align-items:flex-start;gap:12px;margin-bottom:14px;padding-bottom:12px}
+    .notes-tabs{align-self:stretch}
+    .notes-tab{flex:1;justify-content:center;padding:9px 10px;font-size:9.5px;letter-spacing:.22em}
+    .vyakhya.hi p{font-size:15px;line-height:1.8}
+    .vyakhya.hi p.pull{font-size:17px}
+    .vyakhya-player{padding:10px 12px;gap:10px;margin-bottom:18px}
+    .play-btn-sm{width:34px;height:34px}
+    .vy-track{font-size:12px;margin-bottom:5px}
+    .vy-controls .time.right{display:none}
+    .subtitle{font-size:14.5px}
+  }
+
+  /* very small phones */
+  @media (max-width:380px){
+    .patra{padding:42px 18px 32px}
+    .shloka .deva-text{font-size:20px}
+    .lang-tab{font-size:9px;padding:9px 2px}
+    .lang-tab .tab-deva{font-size:13px}
+    .play-btn{width:40px;height:40px}
+  }
+
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     MANUSCRIPT DATA — single source of truth for all verses.
+     Schema fields:
+       manuscript: top-level metadata (title, total_verses, chapters)
+       verses[]:   one entry per verse with shloka, translation, vyakhya, audio
+     Add a verse by appending a new object to verses[]. See MANUSCRIPT-AUTHORING.md
+     Audio:    Internet Archive URLs — leave empty string when not yet uploaded.
+     Markdown: **bold** inside paragraphs becomes <strong>...</strong>
+     ============================================================ -->
+<script type="application/json" id="manuscriptData">
+{
+  "manuscript": {
+    "id": "shiva-svarodaya",
+    "title": { "en": "Śiva Svarodaya", "hi": "श्रीशिवस्वरोदयः" },
+    "subtitle": { "en": "Reading Room", "hi": "पाठशाला" },
+    "tradition": "Nātha · Tantric",
+    "total_verses": 395,
+    "audio_base_pattern": "https://archive.org/download/shiva-swaroday-verse-{id3}/",
+    "chapters": [
+      { "id": 1, "title": { "en": "Invocation", "hi": "मंगलाचरण" }, "verse_range": [1, 3] }
+    ]
+  },
+  "verses": [
+    {
+      "id": 1,
+      "deva_num": "१",
+      "chapter": 1,
+      "title": { "en": "The Opening Bow", "hi": "मंगलाचरण" },
+      "shloka": {
+        "devanagari": "महेश्वरं नमस्कृत्य शैलेजां गणनायकम् । गुरुं च परमात्मानं भजे संसार तारकम् ॥1॥",
+        "iast": "maheśvaraṁ namaskṛtya śailajāṁ gaṇanāyakam | guruṁ ca paramātmānaṁ bhaje saṁsāratāraṇam ॥1॥"
+      },
+      "translation": {
+        "hi": "महेश्वर शिव के श्रीचरणों में साष्टांग नमस्कार करने के पश्चात् मैं शांभवी तथा श्री गणेश के चरणों में नमन करता हूँ। श्री गुरुदेव के भी, जो परमचेतना तथा जगत् के उद्धारक हैं, श्री चरणों में मैं श्रद्धापूर्वक नमन करता हूँ।",
+        "en": "With salutations to Śiva, to Pārvatī, to Gaṇeśa — and to the Guru who carries the living transmission of all three — I bow to the Supreme Reality that liberates us from the bondage of the world."
+      },
+      "vyakhya": {
+        "en": {
+          "pull": "",
+          "paragraphs": [
+            "Before anything else, the text pauses. It bows. Not as ritual. Not as formality. In the older tradition, how you begin determines what you can receive. The invocation isn't addressed to distant deities — it's an act of internal alignment. Think of it like tuning a string before you play. The knowledge that follows is subtle. A scattered mind won't catch it. Each name carries a specific weight. Śiva is pure awareness — the ground of everything. Pārvatī is that same awareness in its active, embodying form. Gaṇeśa governs thresholds — he's invoked at every beginning because beginnings determine trajectory. And the Guru isn't a fourth separate figure; the Guru is the living channel through whom all three become accessible to an ordinary human being. To bow to all four together is to acknowledge that what follows cannot be grasped by intellect alone. It requires the right origin, the right attitude, and a transmission that is still alive."
+          ]
+        },
+        "hi": {
+          "pull": "",
+          "paragraphs": [
+            "इससे पहले कि कुछ भी शुरू हो, पाठ एक पल के लिए रुकता है। झुकता है। अनुष्ठान की तरह नहीं। औपचारिकता की तरह नहीं। पुरानी परंपरा में यह माना जाता था कि आप जिस भाव से आरंभ करते हैं, वही तय करता है कि आप क्या ग्रहण कर पाएंगे। यह आवाहन किसी दूर के देवता को नहीं किया गया — यह भीतर की एक संधि है, एक आंतरिक तैयारी। जैसे कोई वाद्य यंत्र बजाने से पहले उसे सुर में लाया जाता है। आगे जो ज्ञान आने वाला है, वह सूक्ष्म है। बिखरा हुआ मन उसे पकड़ नहीं पाएगा। हर नाम अपना एक विशेष भार लिए हुए है। शिव शुद्ध चेतना हैं — समस्त अस्तित्व का आधार। पार्वती उसी चेतना का सक्रिय, साकार रूप हैं। गणेश द्वारों के स्वामी हैं — हर आरंभ में उनका स्मरण इसलिए किया जाता है क्योंकि शुरुआत ही दिशा तय करती है। और गुरु कोई चौथी अलग सत्ता नहीं हैं — गुरु वह जीवंत माध्यम हैं जिनके द्वारा इन तीनों तक एक साधारण मनुष्य की पहुँच संभव होती है। चारों को एक साथ प्रणाम करना यह स्वीकार करना है कि आगे जो आने वाला है, उसे केवल बुद्धि से नहीं समझा जा सकता। इसके लिए सही उद्गम चाहिए, सही भाव चाहिए — और एक ऐसी परंपरा चाहिए जो अभी भी जीवित हो।"
+          ]
+        }
+      },
+      "audio": {
+        "shloka": {
+          "sa": { "src": "01 Sanskrit Shloka.mp3",      "reciter": "Sanskrit recitation", "duration": "0:10" },
+          "hi": { "src": "02 Hindi Translation.mp3",    "reciter": "Hindi reading",       "duration": "0:20" },
+          "en": { "src": "03 English Translation.mp3", "reciter": "English reading",     "duration": "0:16" }
+        },
+        "vyakhya": {
+          "en": { "src": "05 English Commentary.mp3", "reciter": "English commentary", "duration": "1:14" },
+          "hi": { "src": "04 Hindi Vyakhya.mp3",      "reciter": "Hindi commentary",   "duration": "1:25" }
+        }
+      },
+      "tags": ["invocation", "mangalacharana", "shiva", "parvati", "ganesh", "guru"]
+    },
+    {
+      "id": 2,
+      "deva_num": "२",
+      "chapter": 1,
+      "title": { "en": "[Verse 2 — title]", "hi": "" },
+      "shloka": { "devanagari": "[Devanagari text of verse 2 here]", "iast": "[IAST transliteration here]" },
+      "translation": { "hi": "[Hindi translation here]", "en": "[English translation here]" },
+      "vyakhya": {
+        "en": { "pull": "[Opening line / pull-quote here]", "paragraphs": ["[Paragraph 1]", "[Paragraph 2]"] },
+        "hi": { "pull": "[मुख्य पंक्ति यहाँ]", "paragraphs": ["[पैराग्राफ १]", "[पैराग्राफ २]"] }
+      },
+      "audio": { "shloka": {}, "vyakhya": {} },
+      "tags": []
+    },
+    {
+      "id": 3,
+      "deva_num": "३",
+      "chapter": 1,
+      "title": { "en": "[Verse 3 — title]", "hi": "" },
+      "shloka": { "devanagari": "", "iast": "" },
+      "translation": { "hi": "", "en": "" },
+      "vyakhya": { "en": { "pull": "", "paragraphs": [] }, "hi": { "pull": "", "paragraphs": [] } },
+      "audio": { "shloka": {}, "vyakhya": {} },
+      "tags": []
+    }
+  ]
+}
+</script>
+
+<div class="top-bar">
+  <a href="swar-vigyan.html">← Back to journey</a>
+  <div class="center"><span class="deva-name" id="msTitleDeva">श्रीशिवस्वरोदयः</span><span id="msTitleEn">Śiva Svarodaya · Reading Room</span></div>
+  <div class="verse-counter" id="verseCounter">Verse 1 of 395</div>
+</div>
+
+<div class="reading-room">
+  <div class="patra-wrap">
+    <div class="patra-back"></div>
+    <div class="patra">
+      <div class="verse-badge"><span class="deva-label">श्लोक</span><span class="deva-num" id="verseNumDeva">॥ १ ॥</span></div>
+
+      <!-- TOP: Sanskrit Shloka with IAST -->
+      <div class="shloka">
+        <div class="verse-title" id="verseTitle">The Opening Bow</div>
+        <div class="deva-text" id="shlokaDeva">
+          महेश्वरं नमस्कृत्य शैलजां गणनायकम् ।<br/>
+          गुरुं च परमात्मानं भजे संसारतारकम् ॥ १ ॥
+        </div>
+        <div class="iast" id="shlokaIast">
+          maheśvaraṁ namaskṛtya śailajāṁ gaṇanāyakam |<br/>
+          guruṁ ca paramātmānaṁ bhaje saṁsāratāraṇam || 1 ||
+        </div>
+      </div>
+
+      <!-- BOTTOM: Hindi and English Translation -->
+      <div class="translations">
+        <div class="translation hindi">
+          <div class="lang-label"><span class="deva-lang">हिन्दी</span>Hindi · <span class="deva">हिन्दी अनुवाद</span></div>
+          <div class="body" id="trHindi">
+            महेश्वर शिव के श्रीचरणों में साष्टांग नमस्कार करने के पश्चात् मैं शांभवी तथा श्री गणेश के चरणों में नमन करता हूँ। श्री गुरुदेव के भी, जो परमचेतना तथा जगत् के उद्धारक हैं, श्री चरणों में मैं श्रद्धापूर्वक नमन करता हूँ।
+          </div>
+        </div>
+        <div class="vrule"></div>
+        <div class="translation english">
+          <div class="lang-label">English · Translation</div>
+          <div class="body" id="trEnglish">
+            With salutations to Śiva, to Pārvatī, to Gaṇeśa — and to the Guru who carries the living transmission of all three — I bow to the Supreme Reality that liberates us from the bondage of the world.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AUDIO PLAYER -->
+  <div class="player-wrap">
+    <div class="player">
+      <div class="lang-tabs">
+        <button class="lang-tab active" data-lang="sa">
+          <span class="tab-deva">सं</span>Sanskrit
+        </button>
+        <button class="lang-tab" data-lang="hi">
+          <span class="tab-deva">हि</span>Hindi
+        </button>
+        <button class="lang-tab" data-lang="en">
+          <span class="tab-deva">अं</span>English
+        </button>
+      </div>
+
+      <div class="controls">
+        <button class="play-btn" id="playBtn" aria-label="Play">
+          <!-- play icon -->
+          <svg width="20" height="20" viewBox="0 0 20 20" id="playIcon"><path d="M5 3 L17 10 L5 17 Z" fill="currentColor"/></svg>
+        </button>
+        <span class="time" id="shTimeCurrent">0:00</span>
+        <div class="progress" id="progress">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <span class="time right" id="shTimeTotal">0:10</span>
+      </div>
+
+      <div class="now-playing">
+        <span class="np-deva">पाठक:</span><span id="reciter">Sanskrit recitation</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- VERSE NAV -->
+  <div class="verse-nav">
+    <a href="#" id="prevBtn">◀ Previous</a>
+    <div class="marker" id="verseMarker">॥ The Opening Bow · <span class="deva">श्लोक १</span> ॥</div>
+    <a href="#" id="nextBtn">Next ▶</a>
+  </div>
+
+  <!-- INTERPRETIVE NOTES -->
+  <div class="notes">
+    <div class="notes-header">
+      <div>
+        <h3 id="notesTitle">The Opening Bow</h3>
+        <span class="subtitle en active">Commentary</span>
+        <span class="subtitle hi">व्याख्या</span>
+      </div>
+      <div class="notes-tabs">
+        <button class="notes-tab active" data-vy="en">English</button>
+        <button class="notes-tab" data-vy="hi"><span class="tab-deva">हि</span><span class="deva">हिन्दी</span></button>
+      </div>
+    </div>
+
+    <!-- Compact audio bar for the vyakhya (swaps reciter with active language) -->
+    <div class="vyakhya-player">
+      <button class="play-btn-sm" id="vyPlayBtn" aria-label="Play commentary">
+        <svg width="14" height="14" viewBox="0 0 20 20" id="vyPlayIcon"><path d="M5 3 L17 10 L5 17 Z" fill="currentColor"/></svg>
+      </button>
+      <div class="vy-info">
+        <div class="vy-track" id="vyTrackTitle">Commentary — English commentary</div>
+        <div class="vy-controls">
+          <span class="time" id="vyTimeCurrent">0:00</span>
+          <div class="progress" id="vyProgress"><div class="progress-fill" id="vyProgressFill"></div></div>
+          <span class="time right" id="vyTimeTotal">1:14</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- English vyakhya (content injected by render()) -->
+    <div class="vyakhya en active" id="vyakhyaEn"></div>
+
+    <!-- Hindi vyakhya (content injected by render()) -->
+    <div class="vyakhya hi" id="vyakhyaHi"></div>
+  </div>
+</div>
+
+<script>
+  // ============== DATA + RENDER PIPELINE ==============
+  const DATA = JSON.parse(document.getElementById('manuscriptData').textContent);
+  const TOTAL = DATA.manuscript.total_verses;
+  const AUDIO_BASE = DATA.manuscript.audio_base || '';
+  const AUDIO_BASE_PATTERN = DATA.manuscript.audio_base_pattern || '';
+
+  // Pad a verse id to 3 digits ("1" → "001")
+  const pad3 = n => String(n).padStart(3,'0');
+
+  // Resolve the audio base URL for a given verse:
+  //   1. verse.audio_base (per-verse override), or
+  //   2. manuscript.audio_base_pattern with {id3} / {id} substituted, or
+  //   3. manuscript.audio_base (single shared base)
+  function baseForVerse(v){
+    if(!v) return AUDIO_BASE;
+    if(v.audio_base) return v.audio_base;
+    if(AUDIO_BASE_PATTERN){
+      return AUDIO_BASE_PATTERN
+        .replace('{id3}', pad3(v.id))
+        .replace('{id}',  String(v.id));
+    }
+    return AUDIO_BASE;
+  }
+
+  // markdown helper: **bold** -> <strong>bold</strong>
+  const md = s => (s || '').replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+
+  // Split a shloka into pādas at " <separator> " and wrap each in <p>
+  // Sanskrit shlokas use " । " (single danda) between half-verses
+  // IAST uses " | "
+  // The final " ॥...॥ " (double danda + verse number) stays attached to the last pāda
+  function splitPadas(text, sep){
+    if(!text) return '';
+    // Escape regex meta-character for the pipe
+    const escaped = sep.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const parts = text.split(new RegExp('\\s+' + escaped + '\\s+'));
+    return parts.map((p, i) =>
+      '<p>' + p.trim() + (i < parts.length - 1 ? ' ' + sep : '') + '</p>'
+    ).join('');
+  }
+
+  // Sanskrit digit conversion
+  const DEVA_DIGITS = ['०','१','२','३','४','५','६','७','८','९'];
+  const toDeva = n => String(n).split('').map(d => DEVA_DIGITS[+d] || d).join('');
+
+  // route: ?v=N or hash #N
+  function getVerseId(){
+    const p = new URLSearchParams(window.location.search);
+    let v = parseInt(p.get('v'),10);
+    if(!v){ v = parseInt(window.location.hash.replace('#',''),10); }
+    if(!v || isNaN(v)) v = 1;
+    return Math.max(1, Math.min(v, TOTAL));
+  }
+
+  // Build absolute audio URL.
+  //  - Absolute URLs (http/https) pass through.
+  //  - Relative paths are joined with the verse's resolved base.
+  //  - Filenames with spaces are URL-encoded so Archive.org URLs work.
+  function audioUrl(src, verse){
+    if(!src) return '';
+    if(/^https?:\/\//.test(src)) return src;
+    const base = baseForVerse(verse);
+    // Encode each path segment so spaces/special chars work; preserve slashes
+    const encoded = src.split('/').map(s => encodeURIComponent(s)).join('/');
+    return base + encoded;
+  }
+
+  // current state
+  let CURRENT_VERSE = null;
+  let CURRENT_VY_LANG = 'en';   // notes language
+  let CURRENT_SH_LANG = 'sa';   // shloka audio language
+
+  function findVerse(id){ return DATA.verses.find(v => v.id === id); }
+
+  function render(id){
+    const v = findVerse(id);
+    if(!v){
+      // verse not yet added — render placeholder
+      renderStub(id);
+      return;
+    }
+    CURRENT_VERSE = v;
+
+    // top bar
+    document.getElementById('msTitleDeva').textContent = DATA.manuscript.title.hi;
+    document.getElementById('msTitleEn').textContent = DATA.manuscript.title.en + ' · ' + DATA.manuscript.subtitle.en;
+    document.getElementById('verseCounter').textContent = 'Verse ' + v.id + ' of ' + TOTAL;
+
+    // verse badge + title
+    document.getElementById('verseNumDeva').textContent = '॥ ' + v.deva_num + ' ॥';
+    document.getElementById('verseTitle').textContent = v.title.en || '';
+
+    // shloka — auto-split at single danda " । " (Devanagari) / pipe " | " (IAST)
+    // so each pāda renders on its own line with paragraph spacing
+    document.getElementById('shlokaDeva').innerHTML = splitPadas(v.shloka.devanagari || '', '।');
+    document.getElementById('shlokaIast').innerHTML  = splitPadas(v.shloka.iast      || '', '|');
+
+    // translations
+    document.getElementById('trHindi').textContent = v.translation.hi || '';
+    document.getElementById('trEnglish').textContent = v.translation.en || '';
+
+    // vyakhya panels
+    document.getElementById('vyakhyaEn').innerHTML = buildVyakhyaHtml(v.vyakhya.en);
+    document.getElementById('vyakhyaHi').innerHTML = buildVyakhyaHtml(v.vyakhya.hi);
+
+    // notes header (subtitle "Commentary / व्याख्या" stays static; h3 = verse title)
+    document.getElementById('notesTitle').textContent = v.title.en || '';
+
+    // verse-nav marker
+    document.getElementById('verseMarker').innerHTML =
+      '॥ ' + (v.title.en || 'Verse ' + v.id) + ' · <span class="deva">श्लोक ' + v.deva_num + '</span> ॥';
+
+    // prev/next state
+    const prev = document.getElementById('prevBtn');
+    const next = document.getElementById('nextBtn');
+    prev.style.opacity = v.id <= 1 ? '.3' : '1';
+    prev.style.pointerEvents = v.id <= 1 ? 'none' : 'auto';
+    next.style.opacity = v.id >= TOTAL ? '.3' : '1';
+    next.style.pointerEvents = v.id >= TOTAL ? 'none' : 'auto';
+
+    // load audio for current shloka language + current vyakhya language
+    loadShlokaAudio(CURRENT_SH_LANG);
+    loadVyakhyaAudio(CURRENT_VY_LANG);
+  }
+
+  function buildVyakhyaHtml(vy){
+    if(!vy) return '';
+    let html = '';
+    if(vy.pull) html += '<p class="pull">' + md(vy.pull) + '</p>';
+    (vy.paragraphs || []).forEach(p => { html += '<p>' + md(p) + '</p>'; });
+    return html;
+  }
+
+  function renderStub(id){
+    document.getElementById('verseCounter').textContent = 'Verse ' + id + ' of ' + TOTAL;
+    document.getElementById('verseNumDeva').textContent = '॥ ' + toDeva(id) + ' ॥';
+    document.getElementById('verseTitle').textContent = '[Verse ' + id + ' — not yet added]';
+    document.getElementById('shlokaDeva').innerHTML = '<em style="opacity:.5">[Add this verse in the JSON data block]</em>';
+    document.getElementById('shlokaIast').textContent = '';
+    document.getElementById('trHindi').textContent = '';
+    document.getElementById('trEnglish').textContent = '';
+    document.getElementById('vyakhyaEn').innerHTML = '<p style="opacity:.5"><em>This verse has not yet been added to the manuscript data. Open the page source and add an entry to <code>verses[]</code> with id ' + id + '.</em></p>';
+    document.getElementById('vyakhyaHi').innerHTML = '<p style="opacity:.5"><em>यह श्लोक अभी जोड़ा नहीं गया है।</em></p>';
+    document.getElementById('notesTitle').textContent = 'Verse ' + id;
+    document.getElementById('verseMarker').innerHTML = '॥ <span class="deva">श्लोक ' + toDeva(id) + '</span> ॥';
+  }
+
+  // ============== SHLOKA AUDIO PLAYER ==============
+  let playing = false;
+  let progress = 0;
+  let timer = null;
+  let audio = new Audio();
+  const playBtn = document.getElementById('playBtn');
+  const playIcon = document.getElementById('playIcon');
+  const fill = document.getElementById('progressFill');
+
+  function loadShlokaAudio(lang){
+    CURRENT_SH_LANG = lang;
+    const v = CURRENT_VERSE;
+    if(!v) return;
+    const a = (v.audio && v.audio.shloka && v.audio.shloka[lang]) || null;
+    document.getElementById('reciter').textContent = a ? a.reciter : '— audio not yet available —';
+    // reset displays
+    stopShloka();
+    progress = 0;
+    fill.style.width = '0%';
+    document.getElementById('shTimeCurrent').textContent = '0:00';
+    document.getElementById('shTimeTotal').textContent = (a && a.duration) || '0:00';
+    if(a && a.src){
+      audio.src = audioUrl(a.src, CURRENT_VERSE);
+      audio.load();
+    } else {
+      audio.removeAttribute('src');
+    }
+  }
+
+  function stopShloka(){
+    if(timer){clearInterval(timer);timer=null}
+    playing=false;
+    playIcon.innerHTML='<path d="M5 3 L17 10 L5 17 Z" fill="currentColor"/>';
+    if(audio && !audio.paused){ try{audio.pause()}catch(e){} }
+  }
+
+  // Format seconds as M:SS
+  const fmtTime = sec => {
+    if(!isFinite(sec) || isNaN(sec)) return '0:00';
+    sec = Math.floor(sec);
+    return Math.floor(sec/60) + ':' + String(sec%60).padStart(2,'0');
+  };
+
+  // Play/pause shloka audio
+  playBtn.addEventListener('click', () => {
+    if(!audio.src){ return; } // no audio loaded for this verse
+    if(audio.paused){
+      audio.play().then(() => {
+        playIcon.innerHTML = '<rect x="5" y="3" width="4" height="14" fill="currentColor"/><rect x="11" y="3" width="4" height="14" fill="currentColor"/>';
+      }).catch(() => {});
+    } else {
+      audio.pause();
+      playIcon.innerHTML = '<path d="M5 3 L17 10 L5 17 Z" fill="currentColor"/>';
+    }
+  });
+  audio.addEventListener('loadedmetadata', () => {
+    if (audio.duration && isFinite(audio.duration)) {
+      document.getElementById('shTimeTotal').textContent = fmtTime(audio.duration);
+    }
+  });
+  audio.addEventListener('timeupdate', () => {
+    if(audio.duration){
+      progress = (audio.currentTime / audio.duration) * 100;
+      fill.style.width = progress + '%';
+      document.getElementById('shTimeCurrent').textContent = fmtTime(audio.currentTime);
+    }
+  });
+  audio.addEventListener('ended', () => {
+    stopShloka();
+    fill.style.width = '0%';
+    document.getElementById('shTimeCurrent').textContent = '0:00';
+  });
+
+  // Click on shloka progress bar to seek
+  document.getElementById('progress').addEventListener('click', (e) => {
+    if(!audio.src || !audio.duration) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    audio.currentTime = ((e.clientX - rect.left) / rect.width) * audio.duration;
+  });
+
+  // ============== VYAKHYA AUDIO PLAYER ==============
+  let vyPlaying = false;
+  let vyAudio = new Audio();
+  const vyPlayBtn = document.getElementById('vyPlayBtn');
+  const vyPlayIcon = document.getElementById('vyPlayIcon');
+  const vyFill = document.getElementById('vyProgressFill');
+  const vyTotalEl = document.getElementById('vyTimeTotal');
+  const vyCurrentEl = document.getElementById('vyTimeCurrent');
+
+  function loadVyakhyaAudio(lang){
+    CURRENT_VY_LANG = lang;
+    const v = CURRENT_VERSE;
+    if(!v){ return; }
+    const a = (v.audio && v.audio.vyakhya && v.audio.vyakhya[lang]) || null;
+    const titleEl = document.getElementById('vyTrackTitle');
+    if(a){
+      titleEl.innerHTML = (lang === 'hi'
+        ? '<span class="vy-track-deva">व्याख्या</span>— '
+        : 'Commentary — ') + a.reciter;
+      vyTotalEl.textContent = a.duration || '0:00';
+    } else {
+      titleEl.textContent = lang === 'hi' ? 'व्याख्या — ऑडियो अभी उपलब्ध नहीं' : 'Commentary — audio not yet available';
+      vyTotalEl.textContent = '0:00';
+    }
+    vyStop();
+    vyFill.style.width = '0%';
+    vyCurrentEl.textContent = '0:00';
+    if(a && a.src){
+      vyAudio.src = audioUrl(a.src, CURRENT_VERSE);
+      vyAudio.load();
+    } else {
+      vyAudio.removeAttribute('src');
+    }
+  }
+  function vyStop(){
+    vyPlaying=false;
+    vyPlayIcon.innerHTML='<path d="M5 3 L17 10 L5 17 Z" fill="currentColor"/>';
+    if(vyAudio && !vyAudio.paused){ try{vyAudio.pause()}catch(e){} }
+  }
+  vyPlayBtn.addEventListener('click', () => {
+    if(!vyAudio.src){ return; }
+    if(vyAudio.paused){
+      vyAudio.play().then(() => {
+        vyPlayIcon.innerHTML='<rect x="5" y="3" width="4" height="14" fill="currentColor"/><rect x="11" y="3" width="4" height="14" fill="currentColor"/>';
+      }).catch(()=>{});
+    } else {
+      vyAudio.pause();
+      vyPlayIcon.innerHTML='<path d="M5 3 L17 10 L5 17 Z" fill="currentColor"/>';
+    }
+  });
+  vyAudio.addEventListener('loadedmetadata', () => {
+    if (vyAudio.duration && isFinite(vyAudio.duration)) {
+      vyTotalEl.textContent = fmtTime(vyAudio.duration);
+    }
+  });
+  vyAudio.addEventListener('timeupdate', () => {
+    if(vyAudio.duration){
+      vyFill.style.width = (vyAudio.currentTime / vyAudio.duration * 100) + '%';
+      vyCurrentEl.textContent = fmtTime(vyAudio.currentTime);
+    }
+  });
+  vyAudio.addEventListener('ended', () => {
+    vyStop();
+    vyFill.style.width = '0%';
+    vyCurrentEl.textContent = '0:00';
+  });
+  document.getElementById('vyProgress').addEventListener('click', (e) => {
+    if(!vyAudio.src || !vyAudio.duration) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    vyAudio.currentTime = ((e.clientX - rect.left) / rect.width) * vyAudio.duration;
+  });
+
+  // ============== TAB SWITCHING ==============
+  // Shloka language tabs — swap audio track
+  document.querySelectorAll('.lang-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.lang-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      loadShlokaAudio(tab.dataset.lang);
+    });
+  });
+
+  // Vyakhya language tabs — swap content, subtitle, audio
+  document.querySelectorAll('.notes-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      const lang = tab.dataset.vy;
+      document.querySelectorAll('.notes-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      document.querySelectorAll('.vyakhya').forEach(v => v.classList.remove('active'));
+      document.querySelector('.vyakhya.' + lang).classList.add('active');
+      document.querySelectorAll('.subtitle').forEach(s => s.classList.remove('active'));
+      document.querySelector('.subtitle.' + lang).classList.add('active');
+      loadVyakhyaAudio(lang);
+    });
+  });
+
+  // ============== VERSE NAVIGATION ==============
+  function goToVerse(id){
+    id = Math.max(1, Math.min(id, TOTAL));
+    // update URL without reload
+    const url = new URL(window.location);
+    url.searchParams.set('v', id);
+    url.hash = '';
+    history.pushState({verse:id}, '', url);
+    render(id);
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+
+  document.getElementById('prevBtn').addEventListener('click', (e) => {
+    e.preventDefault();
+    if(CURRENT_VERSE && CURRENT_VERSE.id > 1) goToVerse(CURRENT_VERSE.id - 1);
+  });
+  document.getElementById('nextBtn').addEventListener('click', (e) => {
+    e.preventDefault();
+    if(CURRENT_VERSE && CURRENT_VERSE.id < TOTAL) goToVerse(CURRENT_VERSE.id + 1);
+  });
+
+  // Keyboard arrows for navigation
+  document.addEventListener('keydown', (e) => {
+    if(e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+    if(e.key === 'ArrowLeft' && CURRENT_VERSE && CURRENT_VERSE.id > 1){
+      e.preventDefault();
+      goToVerse(CURRENT_VERSE.id - 1);
+    } else if(e.key === 'ArrowRight' && CURRENT_VERSE && CURRENT_VERSE.id < TOTAL){
+      e.preventDefault();
+      goToVerse(CURRENT_VERSE.id + 1);
+    }
+  });
+
+  // Browser back/forward
+  window.addEventListener('popstate', () => render(getVerseId()));
+
+  // ============== INIT ==============
+  render(getVerseId());
+</script>
+
+</body>
+</html>
